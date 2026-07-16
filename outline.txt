@@ -1,0 +1,4 @@
+Stage 1: object detection (YOLO), locate bottle and get bounding box
+Stage 2: text recognition (OCR or LLM), read the text on the label
+Stage 3: volume and database lookup, match the brand to the standard volume (750ml, 1L, 1.5L)
+Stage 4: liquid level recording, calculate the fill height and logs the output
