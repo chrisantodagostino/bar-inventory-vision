@@ -1,4 +1,5 @@
 import argparse
+import os
 from pathlib import Path
 import cv2
 from ultralytics import YOLO
@@ -6,9 +7,20 @@ from ultralytics import YOLO
 
 MODEL_PATH = "models/yolo26n.pt"
 DEFAULT_CLASSES = [39]
-DEFAULT_CONFIDENCE = 0.25
+DEFAULT_CONFIDENCE = 0.20
 DEFAULT_ANNOTATED_DIR = "data/annotated"
 DEFAULT_PROCESSED_DIR = "data/processed"
+
+
+def maybe_bootstrap_registry() -> None:
+    """Optionally populate the local COLA registry once at script startup."""
+    if os.getenv("OCR_BOOTSTRAP_COLA_DB", "0") != "1":
+        return
+
+    from src.database.db_manager import populate_database
+
+    stats = populate_database()
+    print("Registry bootstrap:", stats)
 
 
 def load_model(model_path: str = MODEL_PATH) -> YOLO:
@@ -114,6 +126,8 @@ def build_argument_parser() -> argparse.ArgumentParser:
 
 def main() -> None:
     """Entry point for the CLI."""
+    maybe_bootstrap_registry()
+
     parser = build_argument_parser()
     args = parser.parse_args()
 
